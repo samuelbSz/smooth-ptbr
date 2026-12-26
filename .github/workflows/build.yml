@@ -1,5 +1,3 @@
-.github/workflows/build.yml
-
 name: Build Smooth pt-BR
 
 on:
@@ -12,20 +10,22 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - name: Baixar arquivos
+      - name: Baixar repositório
         uses: actions/checkout@v4
 
       - name: Extrair projeto
         shell: pwsh
         run: |
-          $zip = Get-ChildItem -Filter "smooth-ptBR-github-build*.zip" | Select-Object -First 1
+          $zip = Get-ChildItem -Path . -Filter "smooth-ptBR-github-build*.zip" | Select-Object -First 1
           if (-not $zip) {
-            throw "Arquivo ZIP não encontrado"
+            throw "Não encontrei smooth-ptBR-github-build.zip"
           }
           Expand-Archive -Path $zip.FullName -DestinationPath "." -Force
 
-      - name: Instalar Rust
-        run: rustup update stable
+      - name: Configurar Rust
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
 
       - name: Compilar Smooth
         working-directory: smooth-main
@@ -37,3 +37,4 @@ jobs:
           name: smooth-windows-x64-pt-BR
           path: smooth-main/target/release/smooth.exe
           if-no-files-found: error
+          retention-days: 14
